@@ -26,7 +26,7 @@
 # automatic recovery (opkg --force-downgrade of the SHA256-verified previous release).
 # A diagnostic report of every run is left in /tmp/cineview-install-report.txt (removed at the next reboot).
 export PYTHONDONTWRITEBYTECODE=1  # the checks import modules: never leave byte-code caches on the flash
-INSTALLER_VERSION="1.7.13"
+INSTALLER_VERSION="1.7.14"
 PKG="enigma2-plugin-skins-cineview-fhd-mla"
 # Distribution point: the packages are assets of GitHub releases of habeb-s/CineView-MLA-Install (not in any repository
 # tree): <BASE>/<release tag>/<asset>.  GitHub stores ~ of a file name as . in the asset name (+ is kept).
@@ -168,7 +168,7 @@ REQ_E2OPT="Components.Language Components.MovieList Components.ServiceList Compo
 RT="${CVMLA_ROOT:-}"  # CVMLA_ROOT: test hook only (a simulated receiver root for the identification checks)
 INFO="${CVMLA_INFO:-$RT/usr/lib/enigma.info}"  # CVMLA_INFO: test hook only (another enigma.info)
 NEED_ROOT_KB=61440
-NEED_TMP_KB=40960
+NEED_TMP_KB=51200  # largest 1.1.9 IPK is under 45 MiB
 SKIN_NAME="CineView_FHD_MLA"
 SKIN_DIR="/usr/share/enigma2/$SKIN_NAME"
 PLG_DIR="/usr/lib/enigma2/python/Plugins/Extensions/CineViewMLA"
@@ -357,7 +357,7 @@ write_report() {  # diagnostic report of this run: /tmp, readable by root only, 
 		echo "options: DRYRUN=${DRYRUN:-0} ROLLBACK=${ROLLBACK:-0} RESTART=${RESTART:-1} ACCEPT_UNTESTED=${ACCEPT_UNTESTED:-0} OAWEATHER=${OAWEATHER:-0}"
 		echo "image: ${IMG:-?} ${IVER:-} | distro ${DISTRO:-?} | code base like:${LIKE:- -} | receiver: ${NAME:-?} | arch: ${ARCH:-?}"
 		echo "python: ${PYV:-?} | screen set: ${SET:-?} | package: ${VERSION:-?} | level: ${LEVEL:-?}"
-		echo "CineView before: ${CUR:-none} | after: $(opkg status "$PKG" 2>/dev/null | sed -n 's/^Version: //p') | mode: ${MODE:-?}"
+		echo "CineView before: $BEFORE_VERSION | after: $(report_version) | mode: ${MODE:-preflight}"
 		echo "capability stop: ${CAPFAIL:-none} | missing components: ${MISSING:-none} | other designs missing:${MORE:- none} | optional modules missing:${MODS:- none}"
 		echo "active skin: $(sed -n 's/^config.skin.primary_skin=//p' "$RT/etc/enigma2/settings" 2>/dev/null)"
 		echo "feeds: $(cat "$RT"/etc/opkg/*.conf 2>/dev/null | sed -n 's/^src[^ ]* \([^ ]*\) \(.*\)$/\1=\2/p' | tr '\n' ' ')"
@@ -378,6 +378,13 @@ cleanup() {  # temporary files and this script only - never the poster cache, pr
 	[ "${HAVELOCK:-0}" = "1" ] && rm -rf /tmp/.cvmla.lock 2>/dev/null
 	case "$SELF" in /tmp/cineview-install*.sh) rm -f "$SELF" 2>/dev/null ;; esac
 }
+# Capture before any preflight failure. Keep the later live query for mode selection.
+report_version() {
+    rv_status=$(opkg status "$PKG" 2>/dev/null) || { printf 'unknown'; return; }
+    rv_version=$(printf '%s\n' "$rv_status" | sed -n 's/^Version: //p' | head -n 1)
+    printf '%s' "${rv_version:-none}"
+}
+BEFORE_VERSION=$(report_version)
 trap cleanup EXIT
 trap 'exit 130' INT TERM HUP
 
@@ -866,10 +873,38 @@ fi
 ok "Package matches this receiver ($IMG $IVER, Python $PYV, $ARCH)"
 
 section "Storage"
-FREE=$(df -Pk / | awk 'NR==2 {print $4}')
-TFREE=$(df -Pk /tmp | awk 'NR==2 {print $4}')
-[ -n "$FREE" ] && [ "$FREE" -ge "$NEED_ROOT_KB" ] || fail "Not enough free space: $(( ${FREE:-0} / 1024 )) MB free, $(( NEED_ROOT_KB / 1024 )) MB needed."
-[ -n "$TFREE" ] && [ "$TFREE" -ge "$NEED_TMP_KB" ] || fail "Not enough free space in /tmp for the download."
+# Read available blocks directly. Do not interpret a failed probe as zero.
+storage_probe() {
+    python3 - "$1" <<'PYEOF'
+import os, sys
+path = sys.argv[1]
+v = os.statvfs(path)
+unit = v.f_frsize or v.f_bsize
+if unit <= 0:
+    sys.exit("Invalid filesystem block size")
+print(max(0, v.f_bavail) * unit // 1024, os.stat(path).st_dev)
+PYEOF
+}
+read_space() {
+    probe=$(storage_probe "$1") || fail "Cannot read free space on $1 (statvfs failed)."
+    SPACE_KB=${probe%% *}
+    SPACE_DEV=${probe#* }
+    case "$SPACE_KB" in ''|*[!0-9]*) fail "Invalid free space reading for $1." ;; esac
+    case "$SPACE_DEV" in ''|*[!0-9]*) fail "Invalid filesystem ID for $1." ;; esac
+    [ "$probe" = "$SPACE_KB $SPACE_DEV" ] || fail "Incomplete storage reading for $1."
+    info "$1: $SPACE_KB KiB available (statvfs)"
+}
+read_space /
+FREE=$SPACE_KB
+ROOT_DEV=$SPACE_DEV
+read_space /tmp
+TFREE=$SPACE_KB
+[ "$FREE" -ge "$NEED_ROOT_KB" ] || fail "Not enough free space on /: $FREE KiB available, $NEED_ROOT_KB KiB needed (60 MiB)."
+[ "$TFREE" -ge "$NEED_TMP_KB" ] || fail "Not enough free space on /tmp: $TFREE KiB available, $NEED_TMP_KB KiB needed (50 MiB)."
+if [ "$ROOT_DEV" = "$SPACE_DEV" ]; then
+    combined_kb=$(( NEED_ROOT_KB + NEED_TMP_KB ))
+    [ "$TFREE" -ge "$combined_kb" ] || fail "/ and /tmp share storage: $TFREE KiB available, $combined_kb KiB needed (110 MiB)."
+fi
 STOR=$(python3 - "${HDD_CACHE:-1}" "$FREE" <<'PYEOF'
 # Storage, read only: which device holds the image's root filesystem (where the package goes), and where CineView's
 # poster renderer (CineViewMLAPosterX._mla_cache_plan) will keep its cache - the same decision, plus the physical

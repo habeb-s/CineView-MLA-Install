@@ -2,7 +2,7 @@
 
 Design & Development by habeb-s © 2026
 
-**CineView MLA 1.1.9 · Smart Installer 1.7.13**
+**CineView MLA 1.1.9 · Smart Installer 1.7.14**
 
 One installer for **OpenATV, EGAMI, PurE2, OpenBH, OpenViX, OpenPLi and HD Satelit** on any Enigma2 receiver. It is not tied to
 a receiver model, brand, multiboot slot or a single image version: it identifies the image and its Python by itself,
@@ -102,6 +102,10 @@ that use OAWeather (for example Luka FHD, AGlare FHD) are not touched.
 - Weather switched off in OAWeather's settings → OAWeather's location is not used.
 
 ## Changes
+
+- **Smart Installer 1.7.14 · CineView MLA 1.1.9** (installer only, same packages) — the free-space check reads the
+  filesystem directly and reports a failed reading as such, not as 0 MB. It needs 60 MiB on `/` and 50 MiB on `/tmp`
+  (110 MiB when both are the same filesystem). The diagnostic report shows the version installed before the run.
 
 - **Smart Installer 1.7.13 · CineView MLA 1.1.9** — the CineView Spine design (side InfoBar, Second InfoBar, channel
   rail, Day Edition guide, optional posters), HD Satelit support, Move Mode / weather / Softcam / readability fixes and
