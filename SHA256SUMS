@@ -1,4 +1,4 @@
-d9cdca4909018ac3a14caf9cb0f69e4107a476e509d9a798b7846e9e37fc76b2  cineview-install.sh
+4b59ba915de1975f62f38344c9ba2b0e81e729a5697cb08518701633d86b2bca  cineview-install.sh
 034ccbbc1eebe88842beaf12b850f73734dc4221e8f2aa9445b7c8618a5d1315  cineview-uninstall.sh
 80808b77c716c912366ce10f948aa5e3270e7730b61c0e9ed9b4d717ad60fab3  enigma2-plugin-skins-cineview-fhd-mla_1.0.1_all.ipk
 b5670e21891b3183872e6aa259efc2eafb76c7172235f50c3c696b4cb54c76f2  enigma2-plugin-skins-cineview-fhd-mla_1.0.1~openatv.py313_all.ipk
@@ -112,3 +112,7 @@ e997146310b8b83e64e26988a604b00e18c640abc619def468dd29b3ad750f12  enigma2-plugin
 b95c6173aedd14cc303740c385b146d5539929f2ca0230abfae6ae417ed1852e  enigma2-plugin-skins-cineview-fhd-mla_1.1.8+openatv_all.ipk
 a3a38808778f33b166dccb8b179dfac35249f0b66cbea4058b6671c6c37ee2ce  enigma2-plugin-skins-cineview-fhd-mla_1.1.8+openbhvix_all.ipk
 00bdd696554311b78530bfa82b3f968d7f9a5f8b325165b1ee907e58dbc0aeb3  enigma2-plugin-skins-cineview-fhd-mla_1.1.8+openpli_all.ipk
+7e538413a6326238d9d08a3fbe93a68656d1201887fbb433ef165c6fba49b23f  enigma2-plugin-skins-cineview-fhd-mla_1.1.9+hdsatelit_all.ipk
+f3b880d26f085a58c521ea257f9851b01be4d86c8c2fae3f9adcd6cb32df8f3e  enigma2-plugin-skins-cineview-fhd-mla_1.1.9+openatv_all.ipk
+bcad8c46eb12e321090e8718e08850e3990b7cf726572e1be81e0efbce36a3c1  enigma2-plugin-skins-cineview-fhd-mla_1.1.9+openbhvix_all.ipk
+10def4986719256fbd597555868ba86e787586973d525a459780abeb4b4871d0  enigma2-plugin-skins-cineview-fhd-mla_1.1.9+openpli_all.ipk
