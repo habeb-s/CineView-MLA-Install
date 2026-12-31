@@ -2,9 +2,9 @@
 
 Design & Development by habeb-s © 2026
 
-**CineView MLA 1.1.10 · Smart Installer 1.7.15**
+**CineView MLA 1.1.10 · Smart Installer 1.7.16**
 
-One installer for **OpenATV, EGAMI, PurE2, OpenBH, OpenViX, OpenPLi and HD Satelit** on any Enigma2 receiver. It is not tied to
+One installer for **OpenATV, EGAMI, PurE2, TNAP 7 and 8, OpenBH, OpenViX, OpenPLi and HD Satelit** on any Enigma2 receiver. It is not tied to
 a receiver model, brand, multiboot slot or a single image version: it identifies the image and its Python by itself,
 checks what CineView needs from the image, chooses the matching family package, verifies its SHA256 and installs it.
 
@@ -19,11 +19,11 @@ restart · `PKG_DIR=<folder>` install from package files copied to the receiver
 
 ## Packages (release `packages-1.1.10`)
 
-One package per image family.
+Use the OpenATV r1 package for TNAP 7 (Python 3.14) and TNAP 8 (Python 3.15). The original package remains available for older installers.
 
 | Images | Package | Python |
 |---|---|---|
-| OpenATV, EGAMI, PurE2 | `enigma2-plugin-skins-cineview-fhd-mla_1.1.10+openatv_all.ipk` | 3.10 – 3.14 |
+| OpenATV, EGAMI, PurE2, TNAP 7/8 | `enigma2-plugin-skins-cineview-fhd-mla_1.1.10+openatv-r1_all.ipk` | 3.10 – 3.15 |
 | OpenBH, OpenViX | `enigma2-plugin-skins-cineview-fhd-mla_1.1.10+openbhvix_all.ipk` | 3.10 – 3.14 |
 | OpenPLi | `enigma2-plugin-skins-cineview-fhd-mla_1.1.10+openpli_all.ipk` | 3.9 – 3.14 |
 | HD Satelit 0.8.2 and newer | `enigma2-plugin-skins-cineview-fhd-mla_1.1.10+hdsatelit_all.ipk` | 3.14 |
@@ -71,7 +71,7 @@ version that was not device-tested is shown as SUPPORTED (not device-tested). Ol
 change: EGAMI 10.6 and OpenPLi 9.0 lack the Enigma2 ColorButtonsSequence addon the factory design's screens use.
 HD Satelit is supported from 0.8 (package 0.8.2 and newer, Python 3.14). Images outside these families (other OE-Alliance images, on the OpenATV screens) are EXPERIMENTAL: the installer
 asks first (`ACCEPT_UNTESTED=1` skips the question).
-`ROLLBACK=1` restores the 1.1.9 package for the same image family and keeps your design.
+`ROLLBACK=1` restores the original 1.1.10 for the OpenATV family on Python 3.10–3.14, or 1.1.9 for other families. TNAP and Python 3.15 have no earlier compatible release.
 
 The installer stops, without changing anything, on: an image whose Enigma2 lacks components CineView's screens need,
 a Python version without compiled modules, a package that fails the SHA256 check, or a download address that cannot
@@ -100,6 +100,8 @@ that use OAWeather (for example Luka FHD, AGlare FHD) are not touched.
 - Weather switched off in OAWeather's settings → OAWeather's location is not used.
 
 ## Changes
+
+- **Smart Installer 1.7.16 · CineView MLA 1.1.10** adds TNAP 7 and 8 and Python 3.15 support to the OpenATV family.
 
 - **Smart Installer 1.7.15 · CineView MLA 1.1.10** — Added the HbbTV indicator to both systems.
   Fixed channel number display and program descriptions on OpenPLi.
