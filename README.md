@@ -2,7 +2,7 @@
 
 Design & Development by habeb-s © 2026
 
-**CineView MLA 1.1.9 · Smart Installer 1.7.14**
+**CineView MLA 1.1.10 · Smart Installer 1.7.15**
 
 One installer for **OpenATV, EGAMI, PurE2, OpenBH, OpenViX, OpenPLi and HD Satelit** on any Enigma2 receiver. It is not tied to
 a receiver model, brand, multiboot slot or a single image version: it identifies the image and its Python by itself,
@@ -17,20 +17,19 @@ wget -qO /tmp/cineview-install.sh https://raw.githubusercontent.com/habeb-s/Cine
 Options (before `sh`): `DRYRUN=1` checks only · `ROLLBACK=1` previous public release · `RESTART=0` no automatic GUI
 restart · `PKG_DIR=<folder>` install from package files copied to the receiver
 
-## Packages (release `packages-1.1.9`)
+## Packages (release `packages-1.1.10`)
 
 One package per image family.
 
 | Images | Package | Python |
 |---|---|---|
-| OpenATV, EGAMI, PurE2 | `enigma2-plugin-skins-cineview-fhd-mla_1.1.9+openatv_all.ipk` | 3.10 – 3.14 |
-| OpenBH, OpenViX | `enigma2-plugin-skins-cineview-fhd-mla_1.1.9+openbhvix_all.ipk` | 3.10 – 3.14 |
-| OpenPLi | `enigma2-plugin-skins-cineview-fhd-mla_1.1.9+openpli_all.ipk` | 3.9 – 3.14 |
-| HD Satelit 0.8.2 and newer | `enigma2-plugin-skins-cineview-fhd-mla_1.1.9+hdsatelit_all.ipk` | 3.14 |
+| OpenATV, EGAMI, PurE2 | `enigma2-plugin-skins-cineview-fhd-mla_1.1.10+openatv_all.ipk` | 3.10 – 3.14 |
+| OpenBH, OpenViX | `enigma2-plugin-skins-cineview-fhd-mla_1.1.10+openbhvix_all.ipk` | 3.10 – 3.14 |
+| OpenPLi | `enigma2-plugin-skins-cineview-fhd-mla_1.1.10+openpli_all.ipk` | 3.9 – 3.14 |
+| HD Satelit 0.8.2 and newer | `enigma2-plugin-skins-cineview-fhd-mla_1.1.10+hdsatelit_all.ipk` | 3.14 |
 
-**1.1.9 status (Vu+ Duo 4K SE, Dec 2026):** run on HD Satelit 0.8.2, OpenViX 6.9 and OpenPLi 9.2. OpenATV, OpenBH,
-EGAMI and PurE2 are family-supported: only earlier 1.1.9 candidates were run on them, not the released files. On HD
-Satelit the installer does not restart the GUI; restart it from the receiver menu.
+**1.1.10** was installed and started on HD Satelit 0.8.2 on a Vu+ Duo 4K SE.
+On HD Satelit, restart the GUI from the receiver menu after installation.
 
 ![CineView Spine InfoBar](https://github.com/habeb-s/CineView-MLA-Install/releases/download/packages-1.1.9/CineView-1.1.9-HDSatelit-InfoBar.png)
 ![CineView Spine Second InfoBar](https://github.com/habeb-s/CineView-MLA-Install/releases/download/packages-1.1.9/CineView-1.1.9-HDSatelit-SecondInfoBar.png)
@@ -72,8 +71,7 @@ version that was not device-tested is shown as SUPPORTED (not device-tested). Ol
 change: EGAMI 10.6 and OpenPLi 9.0 lack the Enigma2 ColorButtonsSequence addon the factory design's screens use.
 HD Satelit is supported from 0.8 (package 0.8.2 and newer, Python 3.14). Images outside these families (other OE-Alliance images, on the OpenATV screens) are EXPERIMENTAL: the installer
 asks first (`ACCEPT_UNTESTED=1` skips the question).
-`ROLLBACK=1` returns to CineView MLA 1.1.8 (release `packages-1.1.8`) of the same family, design kept; HD Satelit has no
-earlier public package.
+`ROLLBACK=1` restores the 1.1.9 package for the same image family and keeps your design.
 
 The installer stops, without changing anything, on: an image whose Enigma2 lacks components CineView's screens need,
 a Python version without compiled modules, a package that fails the SHA256 check, or a download address that cannot
@@ -102,6 +100,10 @@ that use OAWeather (for example Luka FHD, AGlare FHD) are not touched.
 - Weather switched off in OAWeather's settings → OAWeather's location is not used.
 
 ## Changes
+
+- **Smart Installer 1.7.15 · CineView MLA 1.1.10** — Added the HbbTV indicator to both systems.
+  Fixed channel number display and program descriptions on OpenPLi.
+  [Release notes](https://github.com/habeb-s/CineView-MLA-Install/releases/tag/packages-1.1.10).
 
 - **Smart Installer 1.7.14 · CineView MLA 1.1.9** (installer only, same packages) — the free-space check reads the
   filesystem directly and reports a failed reading as such, not as 0 MB. It needs 60 MiB on `/` and 50 MiB on `/tmp`

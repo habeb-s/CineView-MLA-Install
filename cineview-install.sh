@@ -1,10 +1,10 @@
 #!/bin/sh
 # CineView MLA Smart Installer - Design & Development by habeb-s (c) 2026
-# Installs CineView MLA 1.1.9 on Enigma2 images with Python 3.  One package per image family:
-#   OpenATV, EGAMI, PurE2 (and other OE-Alliance images the OpenATV family package accepts)  ..._1.1.9+openatv_all.ipk
-#   OpenBH, OpenViX                                                                           ..._1.1.9+openbhvix_all.ipk
-#   OpenPLi                                                                                   ..._1.1.9+openpli_all.ipk
-#   HD Satelit (0.8.2 and newer, Python 3.14)                                                 ..._1.1.9+hdsatelit_all.ipk
+# Installs CineView MLA 1.1.10 on Enigma2 images with Python 3.  One package per image family:
+#   OpenATV, EGAMI, PurE2 (and other OE-Alliance images the OpenATV family package accepts)  ..._1.1.10+openatv_all.ipk
+#   OpenBH, OpenViX                                                                           ..._1.1.10+openbhvix_all.ipk
+#   OpenPLi                                                                                   ..._1.1.10+openpli_all.ipk
+#   HD Satelit (0.8.2 and newer, Python 3.14)                                                 ..._1.1.10+hdsatelit_all.ipk
 # Each family package carries CineView's compiled modules for every Python it supports; the image's screen files are
 # chosen on the receiver.  What decides is what the image can do (its Python, the Enigma2 skin components and modules
 # CineView uses, the package architecture, the image's own feeds for the dependencies) - never the receiver model or
@@ -15,7 +15,7 @@
 #   DRYRUN=1      check-only: every check + the package downloaded to /tmp (RAM) and SHA256-verified, then deleted;
 #                 nothing is installed, refreshed (opkg update), restarted or changed on the receiver
 #   RESTART=0     do not restart the GUI at the end
-#   ROLLBACK=1    return to the previous public release (CineView MLA 1.1.8 of the same image family; none for HD Satelit)
+#   ROLLBACK=1    return to the previous public release (CineView MLA 1.1.9 of the same image family)
 #   PKG_DIR=<folder>   install from package files copied to the receiver (USB / FTP), same SHA256 / fingerprint checks
 #   ACCEPT_UNTESTED=1  do not ask before installing on an EXPERIMENTAL image (an image outside the six supported
 #                 families, or one whose version cannot be read)
@@ -26,19 +26,17 @@
 # automatic recovery (opkg --force-downgrade of the SHA256-verified previous release).
 # A diagnostic report of every run is left in /tmp/cineview-install-report.txt (removed at the next reboot).
 export PYTHONDONTWRITEBYTECODE=1  # the checks import modules: never leave byte-code caches on the flash
-INSTALLER_VERSION="1.7.14"
+INSTALLER_VERSION="1.7.15"
 PKG="enigma2-plugin-skins-cineview-fhd-mla"
 # Distribution point: the packages are assets of GitHub releases of habeb-s/CineView-MLA-Install (not in any repository
 # tree): <BASE>/<release tag>/<asset>.  GitHub stores ~ of a file name as . in the asset name (+ is kept).
 BASE="${CVMLA_BASE:-https://github.com/habeb-s/CineView-MLA-Install/releases/download}"  # CVMLA_BASE: staging / test hook only
-TAG="packages-1.1.9"
-BUILD_NAME="1.1.9"
-# VERIFIED = CineView MLA 1.1.9 itself ran on it (Vu+ Duo 4K SE multiboot, 26 Dec 2026).  EARLIER = same family package,
-# run only with earlier 1.1.9 release-candidate builds: supported, not verified at 1.1.9.
-# image:version line:Python.
-VERIFIED="openvix:6.9:3.14:openpli:9.2:3.9:hdsatelit:0.8:3.14"
-EARLIER="openatv:8.0:3.14:openbh:6.0:3.14:openbh:5.6:3.13:egami:11.0:3.13:pure2:7.6:3.13"
-VERIFIED_TEXT="OpenViX 6.9, HD Satelit 0.8.2 (Python 3.14); OpenPLi 9.2 (Python 3.9)"
+TAG="packages-1.1.10"
+BUILD_NAME="1.1.10"
+# The final packages differ from the receiver candidates in release metadata.
+VERIFIED=""
+EARLIER=""
+VERIFIED_TEXT="Vu+ Duo 4K SE, isolated image environments, release candidates only"
 # Supported range - the same table the packages' preinst enforces: image:oldest supported version.  An image of this
 # table at / above its minimum, with a Python its family package carries, that passes every capability check below
 # is SUPPORTED and installs without a question (device-tested or not).  Below the minimum: stop, nothing changed.
@@ -50,11 +48,11 @@ DEPS="python3-requests python3-pillow"
 # importing them with this receiver's Python.  requests / PIL come from the declared dependencies above; any other
 # missing module is reported by name and the installation stops (no package is guessed for it).
 PYMODS="json threading hashlib gettext zlib xml.etree.ElementTree unicodedata html difflib urllib.request ssl requests PIL.Image twisted"
-# CineView MLA 1.1.9 family packages: F_<family>_* (pinned by SHA256 and by the content fingerprint of the installed files)
-F_openatv_VERSION="1.1.9+openatv"; F_openatv_FILE="enigma2-plugin-skins-cineview-fhd-mla_1.1.9+openatv_all.ipk"; F_openatv_SHA="f3b880d26f085a58c521ea257f9851b01be4d86c8c2fae3f9adcd6cb32df8f3e"; F_openatv_DIGEST="14bfd17af2d04550134ddcbb4b21843ee202cf811fdb212b6957c7bdfbe844f8"; F_openatv_PY="3.10 3.11 3.12 3.13 3.14"  # OpenATV, EGAMI, PurE2
-F_openbhvix_VERSION="1.1.9+openbhvix"; F_openbhvix_FILE="enigma2-plugin-skins-cineview-fhd-mla_1.1.9+openbhvix_all.ipk"; F_openbhvix_SHA="bcad8c46eb12e321090e8718e08850e3990b7cf726572e1be81e0efbce36a3c1"; F_openbhvix_DIGEST="55c7c5a3e411a394016eb3346671f00044ec40aef2a73ff655c840c44b9cc4b9"; F_openbhvix_PY="3.10 3.11 3.12 3.13 3.14"  # OpenBH, OpenViX
-F_openpli_VERSION="1.1.9+openpli"; F_openpli_FILE="enigma2-plugin-skins-cineview-fhd-mla_1.1.9+openpli_all.ipk"; F_openpli_SHA="10def4986719256fbd597555868ba86e787586973d525a459780abeb4b4871d0"; F_openpli_DIGEST="3c5d27a088cc58387b2695ae92c5a5065ec3fa0089844f1572bf199013074b40"; F_openpli_PY="3.9 3.10 3.11 3.12 3.13 3.14"  # OpenPLi
-F_hdsatelit_VERSION="1.1.9+hdsatelit"; F_hdsatelit_FILE="enigma2-plugin-skins-cineview-fhd-mla_1.1.9+hdsatelit_all.ipk"; F_hdsatelit_SHA="7e538413a6326238d9d08a3fbe93a68656d1201887fbb433ef165c6fba49b23f"; F_hdsatelit_DIGEST="1e2f222bb251b624680ea416a1509af8699a1497e0ea2e34255f57e48af8ebeb"; F_hdsatelit_PY="3.14"  # HD Satelit
+# CineView MLA 1.1.10 family packages: F_<family>_* (pinned by SHA256 and by the content fingerprint of the installed files)
+F_openatv_VERSION="1.1.10+openatv"; F_openatv_FILE="enigma2-plugin-skins-cineview-fhd-mla_1.1.10+openatv_all.ipk"; F_openatv_SHA="7a324e2521bc351ef873b18fb519920c1fc2d636dc26fbda5cac4b8a2ef59dea"; F_openatv_DIGEST="5366800400f6cfdcab42463cf0fa49e958976467264210b669dbfcfbd1e33c26"; F_openatv_PY="3.10 3.11 3.12 3.13 3.14"  # OpenATV, EGAMI, PurE2
+F_openbhvix_VERSION="1.1.10+openbhvix"; F_openbhvix_FILE="enigma2-plugin-skins-cineview-fhd-mla_1.1.10+openbhvix_all.ipk"; F_openbhvix_SHA="2386dbdcedadcfa5aa2a0cb076ed965b0dc15b433f70122ec3f253f13fea8296"; F_openbhvix_DIGEST="3bd3f31dcf8caac1ca96c15aa1957318dc99c54b6c6f3ff5a7cc4f615fc2aba1"; F_openbhvix_PY="3.10 3.11 3.12 3.13 3.14"  # OpenBH, OpenViX
+F_openpli_VERSION="1.1.10+openpli"; F_openpli_FILE="enigma2-plugin-skins-cineview-fhd-mla_1.1.10+openpli_all.ipk"; F_openpli_SHA="150ec55dae8909dcf9252663a7d9bb79047d9a02bcc6a979f8a7035f057a72dd"; F_openpli_DIGEST="91684d7d328d4b3e4e69ee2ca34399c04eaf6a3d3e723cb796393748cc0752b6"; F_openpli_PY="3.9 3.10 3.11 3.12 3.13 3.14"  # OpenPLi
+F_hdsatelit_VERSION="1.1.10+hdsatelit"; F_hdsatelit_FILE="enigma2-plugin-skins-cineview-fhd-mla_1.1.10+hdsatelit_all.ipk"; F_hdsatelit_SHA="4c265ed529ea37c3abd1bba7becfe8f10fc70ed10945b485219883c71e11ab8c"; F_hdsatelit_DIGEST="3414eec2654684624158c78cf145209fb42e897cff0ba4dd517754f4649812c1"; F_hdsatelit_PY="3.14"  # HD Satelit
 # previous public releases (ROLLBACK=1 / recovery), published with Smart Installer 1.3.11 as assets of packages-1.0.1:
 # <IMAGE>_<release>_* = package of the device-tested line, <IMAGE>_<release>_R<py>_* = range package for that Python
 # CineView MLA 1.1.7.2.5 (packages-1.1.7.2.5): previous public release of every family package (ROLLBACK=1 / recovery)
@@ -73,7 +71,12 @@ P11728_openpli_FILE="packages-1.1.7.2.8/enigma2-plugin-skins-cineview-fhd-mla_1.
 P11711_openatv_FILE="packages-1.1.7.2.11/enigma2-plugin-skins-cineview-fhd-mla_1.1.7.2.11+openatv_all.ipk"; P11711_openatv_SHA="b799c6724a62c3a01275061fe700011dba98304859981a5d4eae30bc9b623403"; P11711_openatv_DIGEST="f56e1e5596778c800cbec8f1bf47a38ac06891511f1e985bef48362cadf57f59"
 P11711_openbhvix_FILE="packages-1.1.7.2.11/enigma2-plugin-skins-cineview-fhd-mla_1.1.7.2.11+openbhvix_all.ipk"; P11711_openbhvix_SHA="d360d200ef90585f3897489678ee89859120623a894706636ac1368840c5e445"; P11711_openbhvix_DIGEST="77d663556351e9539a2d989a97f9cb9459f61f35fdabb89ea29230c6e369afe2"
 P11711_openpli_FILE="packages-1.1.7.2.11/enigma2-plugin-skins-cineview-fhd-mla_1.1.7.2.11+openpli_all.ipk"; P11711_openpli_SHA="e997146310b8b83e64e26988a604b00e18c640abc619def468dd29b3ad750f12"; P11711_openpli_DIGEST="b2d898e7549216ec5c949c2618d1225f0281bc95891f7efee5d74a6a76b34079"
-# CineView MLA 1.1.8 (packages-1.1.8): previous public release (ROLLBACK=1 / recovery); no HD Satelit package was published
+# Previous public release for rollback
+P119_openatv_FILE="packages-1.1.9/enigma2-plugin-skins-cineview-fhd-mla_1.1.9+openatv_all.ipk"; P119_openatv_SHA="f3b880d26f085a58c521ea257f9851b01be4d86c8c2fae3f9adcd6cb32df8f3e"; P119_openatv_DIGEST="14bfd17af2d04550134ddcbb4b21843ee202cf811fdb212b6957c7bdfbe844f8"
+P119_openbhvix_FILE="packages-1.1.9/enigma2-plugin-skins-cineview-fhd-mla_1.1.9+openbhvix_all.ipk"; P119_openbhvix_SHA="bcad8c46eb12e321090e8718e08850e3990b7cf726572e1be81e0efbce36a3c1"; P119_openbhvix_DIGEST="55c7c5a3e411a394016eb3346671f00044ec40aef2a73ff655c840c44b9cc4b9"
+P119_openpli_FILE="packages-1.1.9/enigma2-plugin-skins-cineview-fhd-mla_1.1.9+openpli_all.ipk"; P119_openpli_SHA="10def4986719256fbd597555868ba86e787586973d525a459780abeb4b4871d0"; P119_openpli_DIGEST="3c5d27a088cc58387b2695ae92c5a5065ec3fa0089844f1572bf199013074b40"
+P119_hdsatelit_FILE="packages-1.1.9/enigma2-plugin-skins-cineview-fhd-mla_1.1.9+hdsatelit_all.ipk"; P119_hdsatelit_SHA="7e538413a6326238d9d08a3fbe93a68656d1201887fbb433ef165c6fba49b23f"; P119_hdsatelit_DIGEST="1e2f222bb251b624680ea416a1509af8699a1497e0ea2e34255f57e48af8ebeb"
+# Older releases
 P118_openatv_FILE="packages-1.1.8/enigma2-plugin-skins-cineview-fhd-mla_1.1.8+openatv_all.ipk"; P118_openatv_SHA="b95c6173aedd14cc303740c385b146d5539929f2ca0230abfae6ae417ed1852e"; P118_openatv_DIGEST="5c5527fa8dd47669f8c1f3ae5566667f9c749e286edaff86ccfe8870bba2e884"
 P118_openbhvix_FILE="packages-1.1.8/enigma2-plugin-skins-cineview-fhd-mla_1.1.8+openbhvix_all.ipk"; P118_openbhvix_SHA="a3a38808778f33b166dccb8b179dfac35249f0b66cbea4058b6671c6c37ee2ce"; P118_openbhvix_DIGEST="746e31ed57e2567a02fa561020f4173ac28db2b2c4febe654415b7d751d05e7c"
 P118_openpli_FILE="packages-1.1.8/enigma2-plugin-skins-cineview-fhd-mla_1.1.8+openpli_all.ipk"; P118_openpli_SHA="00bdd696554311b78530bfa82b3f968d7f9a5f8b325165b1ee907e58dbc0aeb3"; P118_openpli_DIGEST="53dcea04c7435d7c174a1e26ea67747e140f25fc6f1bba37b69e294ade3a7f87"
@@ -131,6 +134,10 @@ KNOWN="1.1.1+openatv|packages-1.1.1/enigma2-plugin-skins-cineview-fhd-mla_1.1.1+
 1.1.8+openatv|packages-1.1.8/enigma2-plugin-skins-cineview-fhd-mla_1.1.8+openatv_all.ipk|b95c6173aedd14cc303740c385b146d5539929f2ca0230abfae6ae417ed1852e
 1.1.8+openbhvix|packages-1.1.8/enigma2-plugin-skins-cineview-fhd-mla_1.1.8+openbhvix_all.ipk|a3a38808778f33b166dccb8b179dfac35249f0b66cbea4058b6671c6c37ee2ce
 1.1.8+openpli|packages-1.1.8/enigma2-plugin-skins-cineview-fhd-mla_1.1.8+openpli_all.ipk|00bdd696554311b78530bfa82b3f968d7f9a5f8b325165b1ee907e58dbc0aeb3
+1.1.10+openatv|packages-1.1.10/enigma2-plugin-skins-cineview-fhd-mla_1.1.10+openatv_all.ipk|7a324e2521bc351ef873b18fb519920c1fc2d636dc26fbda5cac4b8a2ef59dea
+1.1.10+openbhvix|packages-1.1.10/enigma2-plugin-skins-cineview-fhd-mla_1.1.10+openbhvix_all.ipk|2386dbdcedadcfa5aa2a0cb076ed965b0dc15b433f70122ec3f253f13fea8296
+1.1.10+openpli|packages-1.1.10/enigma2-plugin-skins-cineview-fhd-mla_1.1.10+openpli_all.ipk|150ec55dae8909dcf9252663a7d9bb79047d9a02bcc6a979f8a7035f057a72dd
+1.1.10+hdsatelit|packages-1.1.10/enigma2-plugin-skins-cineview-fhd-mla_1.1.10+hdsatelit_all.ipk|4c265ed529ea37c3abd1bba7becfe8f10fc70ed10945b485219883c71e11ab8c
 1.1.9+openatv|packages-1.1.9/enigma2-plugin-skins-cineview-fhd-mla_1.1.9+openatv_all.ipk|f3b880d26f085a58c521ea257f9851b01be4d86c8c2fae3f9adcd6cb32df8f3e
 1.1.9+openbhvix|packages-1.1.9/enigma2-plugin-skins-cineview-fhd-mla_1.1.9+openbhvix_all.ipk|bcad8c46eb12e321090e8718e08850e3990b7cf726572e1be81e0efbce36a3c1
 1.1.9+openpli|packages-1.1.9/enigma2-plugin-skins-cineview-fhd-mla_1.1.9+openpli_all.ipk|10def4986719256fbd597555868ba86e787586973d525a459780abeb4b4871d0
@@ -168,7 +175,7 @@ REQ_E2OPT="Components.Language Components.MovieList Components.ServiceList Compo
 RT="${CVMLA_ROOT:-}"  # CVMLA_ROOT: test hook only (a simulated receiver root for the identification checks)
 INFO="${CVMLA_INFO:-$RT/usr/lib/enigma.info}"  # CVMLA_INFO: test hook only (another enigma.info)
 NEED_ROOT_KB=61440
-NEED_TMP_KB=51200  # largest 1.1.9 IPK is under 45 MiB
+NEED_TMP_KB=51200  # largest 1.1.10 IPK is under 45 MiB
 SKIN_NAME="CineView_FHD_MLA"
 SKIN_DIR="/usr/share/enigma2/$SKIN_NAME"
 PLG_DIR="/usr/lib/enigma2/python/Plugins/Extensions/CineViewMLA"
@@ -421,7 +428,7 @@ echo $$ > "$LOCK/pid"; HAVELOCK=1
 for d in /tmp/.cvmla.*; do [ -d "$d" ] && [ "$d" != "$LOCK" ] && [ "$d" != "$TMPD" ] && rm -rf "$d" 2>/dev/null; done
 
 # Recovery after a failed installation or a failed start: back to EXACTLY the CineView MLA package installed before
-# when it is one of the pinned packages (1.1.1 - 1.1.8 family packages, previous public releases - SHA256-verified; its own
+# when it is one of the pinned packages (1.1.1 - 1.1.9 family packages, previous public releases - SHA256-verified; its own
 # package scripts keep the design), otherwise to the previous public release of this image - or, when no
 # CineView MLA was installed before, removal of CineView MLA again.  Only the CineView MLA package is touched.
 recover() {
@@ -560,9 +567,9 @@ esac
 [ -d "$RT/usr/lib/python$PYV/site-packages" ] \
 	|| fail "/usr/lib/python$PYV/site-packages is missing: CineView's boot guardian (its start-up safety) could not be installed. To adapt: the guardian's start-up hook for this image's Python layout. Nothing was changed."
 ok "Python $PYV - included in the $FAM family package (Python $FPY_LIST)"
-# previous public release (ROLLBACK=1 / recovery when the package installed before is not pinned): CineView MLA 1.1.8
-eval "PREV_FILE=\${P118_${FAM}_FILE:-}; PREV_SHA=\${P118_${FAM}_SHA:-}; PREV_DIGEST=\${P118_${FAM}_DIGEST:-}"
-PREV_VERSION="1.1.8+$FAM"
+# previous public release (ROLLBACK=1 / recovery when the package installed before is not pinned): CineView MLA 1.1.9
+eval "PREV_FILE=\${P119_${FAM}_FILE:-}; PREV_SHA=\${P119_${FAM}_SHA:-}; PREV_DIGEST=\${P119_${FAM}_DIGEST:-}"
+PREV_VERSION="1.1.9+$FAM"
 
 section "Compatibility level"
 VMAJ=${IVER%%.*}; VREST=${IVER#*.}; VMNR=${VREST%%.*}; VMNR=${VMNR%%[!0-9]*}
@@ -578,16 +585,12 @@ fi
 case ":$VERIFIED:" in
 	*":$DISTRO:$VMAJ.$VMNR:$PYV:"*)
 		LEVEL=verified
-		ok "VERIFIED: CineView MLA 1.1.9 ran on $IMG $VMAJ.$VMNR / Python $PYV" ;;
+		ok "VERIFIED: CineView MLA 1.1.10 ran on $IMG $VMAJ.$VMNR / Python $PYV" ;;
 	*) if [ -n "$SMIN" ] && [ "$VOK" = "1" ]; then
 		LEVEL=supported
 		ok "SUPPORTED: $IMG $IVER ($IMG $SMIN and newer are supported) with Python $PYV ($FAM family package)"
-		case ":$EARLIER:" in
-			*":$DISTRO:$VMAJ.$VMNR:$PYV:"*) info "Family support: CineView MLA 1.1.9 itself was NOT run on $IMG $VMAJ.$VMNR; only earlier 1.1.9 release-candidate builds were." ;;
-			*) info "CineView MLA 1.1.9 was not run on this image version." ;;
-		esac
-		info "1.1.9 device-tested: $VERIFIED_TEXT."
-		info "The checks below confirm what CineView needs from this image before anything is changed."
+		info "CineView MLA 1.1.10 candidate checks on $VERIFIED_TEXT."
+        info "The checks below confirm what CineView needs from this image before anything is changed."
 	else
 		LEVEL=experimental; UNTESTED=1
 		[ -n "$SMIN" ] && warn "The version of $IMG ('${IVER:-not stated}') cannot be read - its minimum ($IMG $SMIN) cannot be checked."
